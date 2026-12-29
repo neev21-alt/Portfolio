@@ -1,0 +1,8 @@
+node_modules/
+.next/
+.next-preview/
+dist/
+Portfolio-project.zip
+portfolio-preview.*.log
+.claude/
+certificates/
