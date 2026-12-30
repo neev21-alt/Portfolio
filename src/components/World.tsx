@@ -61,6 +61,7 @@ export default function World() {
       window.removeEventListener("keydown", enableSound);
     };
   }, []);
+
   const go = useCallback((id: string) => {
     setMap(false);
     document.getElementById(id)?.scrollIntoView();
@@ -296,7 +297,7 @@ export default function World() {
           <button type="button" aria-pressed={map} onClick={() => (map ? setMap(false) : run("map"))}>{map ? "Close map" : "Map"}</button>
           <button type="button" onClick={startTour}>Tour</button>
           <button type="button" onClick={openMatch}>Match job</button>
-          <button type="button" className="more-button" aria-expanded={more} aria-controls="console-more-menu" aria-label={listening ? "More actions, voice control is listening" : "More actions"} onClick={() => setMore(!more)}>
+          <button type="button" aria-expanded={more} aria-controls="console-more-menu" aria-label={listening ? "More actions, voice control is listening" : "More actions"} onClick={() => setMore(!more)}>
             {listening && <span className="listening-dot" aria-hidden="true" />}More
           </button>
           <button type="button" onClick={() => run("help")}>Help</button>
