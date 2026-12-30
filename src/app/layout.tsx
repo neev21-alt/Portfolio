@@ -1,3 +1,6 @@
+import "@fontsource-variable/public-sans";
+import "@fontsource-variable/sora";
+import "@fontsource/jetbrains-mono/400.css";
 import "./globals.css";
 
 const title = "Neev Savla, software developer in Mumbai";

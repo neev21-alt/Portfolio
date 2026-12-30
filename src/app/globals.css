@@ -4,7 +4,7 @@
 
 @layer base {
   html { scroll-behavior: smooth; }
-  body { isolation: isolate; background: #04050b; color: var(--ink); font: 1rem/1.65 "Segoe UI", Arial, sans-serif; overflow-x: hidden; }
+  body { background: #04050b; color: var(--ink); font: 1rem/1.65 "Sora Variable", sans-serif; overflow-x: hidden; }
   a { text-underline-offset: 0.22em; }
   :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
 }
@@ -42,7 +42,7 @@ h3 { font-weight: 600; font-size: 1.05rem; margin-top: 20px; }
 .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .cols h3 { font-size: 0.9rem; color: var(--amber); margin-bottom: 8px; }
 .cols .list li { font-size: 0.78rem; line-height: 1.45; }
-code { font-family: Consolas, "Courier New", monospace; color: var(--ink); }
+code { font-family: "JetBrains Mono", monospace; color: var(--ink); }
 
 .tags { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
 .tag { position: absolute; left: 0; top: 0; pointer-events: auto; white-space: nowrap; font-size: 0.72rem; padding: 3px 10px; border-radius: 99px; background: rgb(4 5 11 / 0.72); border: 1px solid var(--line); cursor: pointer; }
@@ -50,7 +50,7 @@ code { font-family: Consolas, "Courier New", monospace; color: var(--ink); }
 .tag-project { font-size: 0.86rem; font-weight: 600; border-color: rgb(82 214 255 / 0.55); }
 .tag-proof { border-color: rgb(255 180 84 / 0.55); }
 
-.console { position: fixed; z-index: 6; right: clamp(12px, 3vw, 40px); bottom: 14px; width: min(440px, calc(100% - 24px)); font: 0.8rem/1.5 Consolas, "Courier New", monospace; }
+.console { position: fixed; z-index: 6; right: clamp(12px, 3vw, 40px); bottom: 14px; width: min(440px, calc(100% - 24px)); font: 0.8rem/1.5 "JetBrains Mono", monospace; }
 .console p:not(:empty) { background: rgb(8 11 24 / 0.92); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; margin-bottom: 8px; color: var(--amber); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .chips button { border: 1px solid var(--line); background: rgb(8 11 24 / 0.85); border-radius: 6px; padding: 3px 9px; cursor: pointer; }
@@ -72,9 +72,19 @@ code { font-family: Consolas, "Courier New", monospace; color: var(--ink); }
 .panel textarea { width: 100%; margin: 12px 0; background: #04050b; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 16px; }
 .panel .close { float: right; cursor: pointer; font-size: 0.78rem; color: var(--muted); }
 .panel .pill { cursor: pointer; }
-.intro { position: fixed; inset: 0; z-index: 20; background: #04050b; display: grid; place-content: center; font: 0.95rem/2 Consolas, "Courier New", monospace; color: var(--cyan); cursor: pointer; }
+.intro { position: fixed; inset: 0; z-index: 20; background: #04050b; display: grid; place-content: center; font: 0.95rem/2 "JetBrains Mono", monospace; color: var(--cyan); cursor: pointer; }
 .intro > div { width: min(320px, 90vw); min-height: 8em; }
 .intro span { color: var(--muted); font-size: 0.75rem; text-align: center; }
+.menu { display: flex; flex-direction: column; background: rgb(8 11 24 / 0.97); border: 1px solid var(--line); border-radius: 10px; padding: 6px; margin-bottom: 8px; grid-column: 1 / -1; }
+.menu button { text-align: left; padding: 9px 10px; border-radius: 6px; cursor: pointer; }
+.menu button:hover { background: rgb(82 214 255 / 0.14); }
+.panel input:not([type="range"]) { width: 100%; margin-top: 12px; background: #04050b; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 16px; }
+.panel input[type="range"] { width: 100%; margin: 8px 0 14px; accent-color: var(--cyan); }
+.month { font-size: 1.15rem; font-weight: 600; margin: 12px 0; }
+.threats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.threats button, .tag-alert { border: 1px solid #ff3b4e; background: rgb(90 8 20 / 0.92); color: #fff; border-radius: 99px; cursor: pointer; }
+.threats button { min-height: 44px; padding: 0 14px; }
+.tag-alert { font-size: 0.85rem; padding: 8px 14px; z-index: 1; }
 .tag-hot { border-color: var(--amber); color: var(--amber); }
 .map-open main { visibility: hidden; }
 .map-open .scrim { opacity: 0; }

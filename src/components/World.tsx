@@ -8,10 +8,13 @@ import { blip, setSound } from "@/lib/sound";
 import { stages } from "@/lib/ctf";
 import Intro from "./Intro";
 import Match from "./Match";
+import { Game, Signal, Timeline } from "./Panels";
+import { start, type State } from "@/lib/game";
+import { toCommand } from "@/lib/voice";
 
 type Scene = ReturnType<typeof createScene>;
 
-const HELP = "Try: map · election · students · studio · experience · hackathons · credentials · skill java · match · tour · challenge · sound · resume · email · github · home";
+const HELP = "Try: map · election · students · studio · experience · hackathons · credentials · skill java · match · attack · timeline · signal · voice · tour · challenge · sound · resume · email · github · home";
 
 // Adds up to 60 seconds.
 const TOUR = [
@@ -37,7 +40,11 @@ export default function World() {
   const [reply, setReply] = useState("");
   const [value, setValue] = useState("");
   const [step, setStep] = useState<number | null>(null);
-  const [matching, setMatching] = useState(false);
+  const [panel, setPanel] = useState<"match" | "attack" | "timeline" | "signal" | null>(null);
+  const [game, setGame] = useState<State>(start);
+  const [more, setMore] = useState(false);
+  const [listening, setListening] = useState(false);
+  const panelNow = useRef<string | null>(null);
   const [sound, setSoundOn] = useState(false);
   const level = useRef<number | null>(null);
 
@@ -54,11 +61,24 @@ export default function World() {
     setReply(`${node.label} is used in: ${used.map((u) => nodes.find((n) => n.id === u)!.label).join(", ")}`);
   }, []);
 
+  const clean = useCallback((id: string) => {
+    blip(990, 0.1);
+    setGame((s) => {
+      const infected = { ...s.infected };
+      delete infected[id];
+      return { ...s, infected };
+    });
+  }, []);
+  const lightIds = useCallback((ids: string[]) => scene.current?.light(ids), []);
+  const showIds = useCallback((ids: string[] | null) => scene.current?.only(ids), []);
+
   const pick = useCallback((id: string) => {
+    if (panelNow.current === "attack") { clean(id); return; }
+    if (panelNow.current) return;
     const node = nodes.find((n) => n.id === id)!;
     if (node.stop) go(node.stop);
     else lightSkill(id);
-  }, [go, lightSkill]);
+  }, [go, lightSkill, clean]);
 
   useEffect(() => {
     try {
@@ -89,10 +109,18 @@ export default function World() {
   useEffect(() => {
     document.body.classList.toggle("map-open", map);
     scene.current?.setOverview(map);
-    if (!map) { scene.current?.light(null); setMatching(false); }
+    if (!map) { scene.current?.light(null); setPanel(null); }
   }, [map]);
 
-  useEffect(() => { scene.current?.aside(matching); }, [matching]);
+  useEffect(() => {
+    panelNow.current = panel;
+    scene.current?.aside(!!panel);
+    scene.current?.light(null);
+    scene.current?.alert([]);
+    setGame(start());
+  }, [panel]);
+
+  useEffect(() => { scene.current?.alert(panel === "attack" ? Object.keys(game.infected) : []); }, [game, panel]);
 
   useEffect(() => {
     if (step === null) return;
@@ -111,13 +139,34 @@ export default function World() {
 
   const toggleSound = () => { setSound(!sound); setSoundOn(!sound); };
   const startTour = () => { setMap(false); setReply(""); setStep(0); };
-  const openMatch = () => { setStep(null); setReply(""); setMap(true); setMatching(true); };
+  const open = (p: "match" | "attack" | "timeline" | "signal") => { setStep(null); setReply(""); setMore(false); setMap(true); setPanel(p); };
+  const openMatch = () => open("match");
+
+  const listen = () => {
+    setMore(false);
+    const w = window as unknown as { SpeechRecognition?: any; webkitSpeechRecognition?: any };
+    const Speech = w.SpeechRecognition ?? w.webkitSpeechRecognition;
+    if (!Speech) { setReply("Voice control isn't supported in this browser. Try Chrome, or type the command."); return; }
+    const rec = new Speech();
+    rec.lang = "en-IN";
+    rec.onresult = (e: any) => {
+      const heard: string = e.results[0][0].transcript;
+      const cmd = toCommand(heard);
+      if (cmd) run(cmd);
+      else setReply(`I heard "${heard}". Try "show election project".`);
+    };
+    rec.onerror = () => setReply("I couldn't hear you. Check microphone permission and try again.");
+    rec.onend = () => setListening(false);
+    setListening(true);
+    setReply("Listening. Your browser may send the audio to its speech service.");
+    rec.start();
+  };
 
   // Drag to turn the network. Pinch-free: wheel zooms only while the map is open.
   useEffect(() => {
     let last: { x: number; y: number } | null = null;
     const down = (e: PointerEvent) => {
-      if ((e.target as HTMLElement).closest("a,button,input,form,.copy")) return;
+      if ((e.target as HTMLElement).closest("a,button,input,textarea,form,.copy,.panel")) return;
       last = { x: e.clientX, y: e.clientY };
       if (e.pointerType === "mouse") e.preventDefault();
     };
@@ -128,7 +177,7 @@ export default function World() {
     };
     const up = () => { last = null; };
     const wheel = (e: WheelEvent) => {
-      if (!document.body.classList.contains("map-open")) return;
+      if (!document.body.classList.contains("map-open") || (e.target as HTMLElement).closest(".panel")) return;
       e.preventDefault();
       scene.current?.zoomBy(e.deltaY > 0 ? 1.08 : 0.92);
     };
@@ -181,10 +230,14 @@ export default function World() {
     const [head, ...rest] = cmd.replace(/^(open|cd|goto)\s+/, "").split(/\s+/);
     if (head === "help" || head === "ls") setReply(HELP);
     else if (head === "match") openMatch();
+    else if (head === "attack") open("attack");
+    else if (head === "timeline") open("timeline");
+    else if (head === "signal") open("signal");
+    else if (head === "voice") listen();
     else if (head === "tour") startTour();
     else if (head === "sound") toggleSound();
     else if (head === "map") { scene.current?.light(null); setMap(true); setReply("Drag to turn, scroll to zoom, click anything. Esc to close."); }
-    else if (PLACES[head]) go(PLACES[head]);
+    else if (PLACES[head]) { setPanel(null); go(PLACES[head]); }
     else if (head === "resume") window.open(profile.resume, "_blank", "noopener");
     else if (head === "email") window.location.href = `mailto:${profile.email}`;
     else if (head === "github") window.open(profile.github, "_blank", "noopener");
@@ -205,7 +258,10 @@ export default function World() {
       <div className="scrim" aria-hidden="true" />
       <div ref={tags} className="tags" aria-hidden="true" />
       <Intro />
-      {matching && <Match onLight={(ids) => scene.current?.light(ids)} onClose={() => setMap(false)} />}
+      {panel === "match" && <Match onLight={lightIds} onClose={() => setMap(false)} />}
+      {panel === "attack" && <Game state={game} setState={setGame} onClean={clean} onClose={() => setMap(false)} />}
+      {panel === "timeline" && <Timeline onShow={showIds} onClose={() => setMap(false)} />}
+      {panel === "signal" && <Signal onClose={() => setMap(false)} />}
       <button type="button" className="sound" onClick={toggleSound} aria-pressed={sound}>{sound ? "Sound on" : "Sound off"}</button>
       {step !== null && (
         <div className="caption" role="status">
@@ -217,11 +273,21 @@ export default function World() {
       )}
       <div className="console">
         <p role="status">{reply}</p>
+        {more && (
+          <div className="menu">
+            <button type="button" onClick={() => open("attack")}>Attack and defend</button>
+            <button type="button" onClick={() => open("timeline")}>Build timeline</button>
+            <button type="button" onClick={listen}>Voice control</button>
+            <button type="button" onClick={() => open("signal")}>Leave a signal</button>
+            <button type="button" onClick={() => { setMore(false); run("challenge"); }}>Hacking challenge</button>
+          </div>
+        )}
         <div className="chips">
           <button type="button" onClick={() => (map ? setMap(false) : run("map"))}>{map ? "close map" : "map"}</button>
           <button type="button" className="keep" onClick={startTour}>tour</button>
           <button type="button" className="keep" onClick={openMatch}>match job</button>
-          {["challenge", "skill java", "help"].map((c) => <button type="button" className={c === "challenge" ? "keep" : undefined} key={c} onClick={() => run(c)}>{c}</button>)}
+          <button type="button" className="keep" aria-expanded={more} onClick={() => setMore(!more)}>{listening ? "listening" : "more"}</button>
+          <button type="button" onClick={() => run("help")}>help</button>
         </div>
         <form onSubmit={submit}>
           <label htmlFor="cmd">neev ~ $</label>

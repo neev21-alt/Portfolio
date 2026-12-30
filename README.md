@@ -1,13 +1,13 @@
 # Neev Savla — Portfolio
 
-An interactive 3D portfolio connecting projects, roles, credentials, and skills as a navigable network. Scroll to fly between sections, drag to explore the network, or use the command console at the bottom of the page.
+A recruiter-focused portfolio for Neev Savla, a Cyber Security Engineering undergraduate and software developer based in Mumbai.
 
 ## Stack
 
-- Next.js App Router, React, and TypeScript
-- Three.js for the interactive network
-- Tailwind CSS 4 with custom styles
-- Certificate documents served from `public/certs`
+- Next.js App Router
+- React and TypeScript
+- Tailwind CSS 4
+- Static PDF credentials served from `public/certs`
 
 ## Run locally
 
@@ -16,17 +16,17 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Next.js.
+Open `http://localhost:3000` to view the portfolio.
 
 ## Project structure
 
 ```text
-src/app/                 App Router page, metadata, icon, and global styles
-src/components/World.tsx Three.js canvas, command console, and interactions
-src/lib/scene.ts         Three.js scene and camera behavior
-src/lib/graph.ts         Nodes and links for the 3D project map
-src/lib/content.ts       Portfolio content and credential links
-public/certs/            Certificates and achievement documents
+src/app/           Page, layout, styles, icon and share image
+src/components/    The 3D world and command line
+src/lib/graph.ts   Which skills wire to which work
+src/lib/scene.ts   Three.js scene
+src/lib/content.ts All text, projects, skills and credential links
+public/            Résumé and certificates
 ```
 
-Edit `src/lib/content.ts` for portfolio copy and `src/lib/graph.ts` to change the spatial network.
+To update the portfolio, edit `src/lib/content.ts`.

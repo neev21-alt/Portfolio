@@ -4,6 +4,7 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { edges, nodes, type Kind } from "./graph";
+import { signals } from "./signals";
 
 const COLOR: Record<Kind, number> = { core: 0xffffff, project: 0x52d6ff, role: 0x9d8cff, skill: 0x4f7dff, proof: 0xffb454 };
 const SIZE: Record<Kind, number> = { core: 1.7, project: 1.25, role: 0.8, skill: 0.32, proof: 1 };
@@ -106,6 +107,16 @@ export function createScene(canvas: HTMLCanvasElement, labelRoot: HTMLElement, o
   floor.position.y = -20;
   scene.add(dust, floor);
 
+  // One star for each approved visitor message.
+  if (signals.length) scene.add(cloud(signals.length, (i) => new THREE.Vector3(Math.cos(i * 2.4) * 11, 4 + (i % 5) * 2, Math.sin(i * 2.4) * 11), 0xffffff, 0.9));
+
+  const paint = (g: THREE.Object3D, red: boolean) => g.traverse((o) => {
+    const m = (o as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined;
+    if (!m?.color) return;
+    m.userData.base ??= m.color.getHex();
+    m.color.setHex(red ? 0xff3b4e : m.userData.base);
+  });
+
   const labels = nodes.map((n) => {
     const el = document.createElement("button");
     el.className = `tag tag-${n.kind}`;
@@ -117,6 +128,7 @@ export function createScene(canvas: HTMLCanvasElement, labelRoot: HTMLElement, o
   });
 
   let focus = "neev", overview = false, lit: Set<string> | null = null, aside = false, secret: THREE.Group | null = null;
+  let only: Set<string> | null = null, alert = new Set<string>();
   let dragYaw = 0, dragPitch = 0, zoom = 1, w = 1, h = 1;
   const look = new THREE.Vector3(), eye = new THREE.Vector3(30, 26, 90);
   const v = new THREE.Vector3();
@@ -172,6 +184,16 @@ export function createScene(canvas: HTMLCanvasElement, labelRoot: HTMLElement, o
       l.curve.getPoint((t * 0.22 + l.offset) % 1, l.pulse.position);
     });
     groups.forEach((g, id) => g.scale.setScalar(!lit ? 1 : hot.has(id) ? 1.8 : 0.3));
+    groups.forEach((g, id) => {
+      // A skill appears once the work that used it has appeared.
+      g.visible = !only || only.has(id) || edges.some(([a, b]) => b === id && a !== "neev" && only!.has(a));
+      if (alert.has(id)) g.scale.setScalar(still ? 2 : 2 + Math.sin(t * 8) * 0.35);
+    });
+    links.forEach((l) => {
+      const shown = groups.get(l.a)!.visible && groups.get(l.b)!.visible;
+      l.line.visible = shown;
+      if (!shown) l.pulse.visible = false;
+    });
     if (secret && !still) secret.rotation.y += dt * 0.8;
 
     camera.updateMatrixWorld();
@@ -184,6 +206,9 @@ export function createScene(canvas: HTMLCanvasElement, labelRoot: HTMLElement, o
       el.classList.toggle("tag-hot", !!lit && hot.has(n.id));
       if (!overview && wide && x < w * 0.46) show = false;
       if (!overview && !wide && y > h * 0.45) show = false;
+      if (only && !groups.get(n.id)!.visible) show = false;
+      if (alert.size) show = alert.has(n.id);
+      el.classList.toggle("tag-alert", alert.has(n.id));
       el.style.display = show ? "" : "none";
       el.style.transform = `translate(-50%, 0) translate(${x}px, ${y}px)`;
     }
@@ -196,6 +221,12 @@ export function createScene(canvas: HTMLCanvasElement, labelRoot: HTMLElement, o
     setOverview(on: boolean) { overview = on; dragYaw = 0; dragPitch = 0; zoom = 1; },
     light(ids: string[] | null) { lit = ids && ids.length ? new Set(ids) : null; },
     aside(on: boolean) { aside = on; },
+    only(ids: string[] | null) { only = ids && new Set(ids); },
+    alert(ids: string[]) {
+      const next = new Set(ids);
+      groups.forEach((g, id) => { if (alert.has(id) !== next.has(id)) paint(g, next.has(id)); });
+      alert = next;
+    },
     /** The reward for finishing the challenge: a gold node appears above the centre. */
     unlock() {
       if (!secret) {
