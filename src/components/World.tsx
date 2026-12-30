@@ -274,7 +274,7 @@ export default function World() {
       <div className="console">
         <p role="status">{reply}</p>
         {more && (
-          <div className="menu" id="console-more-menu">
+          <div className="menu">
             <button type="button" onClick={() => open("attack")}>Attack and defend</button>
             <button type="button" onClick={() => open("timeline")}>Build timeline</button>
             <button type="button" onClick={listen}>Voice control</button>
@@ -283,18 +283,15 @@ export default function World() {
           </div>
         )}
         <div className="chips">
-          <button type="button" aria-pressed={map} onClick={() => (map ? setMap(false) : run("map"))}>{map ? "Close map" : "Map"}</button>
-          <button type="button" onClick={startTour}>Tour</button>
-          <button type="button" onClick={openMatch}>Match job</button>
-          <button type="button" className="more-button" aria-expanded={more} aria-controls="console-more-menu" aria-label={listening ? "More actions, voice control is listening" : "More actions"} onClick={() => setMore(!more)}>
-            {listening && <span className="listening-dot" aria-hidden="true" />}More
-          </button>
-          <button type="button" onClick={() => run("help")}>Help</button>
+          <button type="button" onClick={() => (map ? setMap(false) : run("map"))}>{map ? "close map" : "map"}</button>
+          <button type="button" className="keep" onClick={startTour}>tour</button>
+          <button type="button" className="keep" onClick={openMatch}>match job</button>
+          <button type="button" className="keep" aria-expanded={more} onClick={() => setMore(!more)}>{listening ? "listening" : "more"}</button>
+          <button type="button" onClick={() => run("help")}>help</button>
         </div>
         <form onSubmit={submit}>
           <label htmlFor="cmd">neev ~ $</label>
-          <input id="cmd" aria-label="Terminal command" value={value} onChange={(e) => setValue(e.target.value)} placeholder="Type a command…" autoComplete="off" autoCapitalize="off" spellCheck={false} />
-          <button type="submit" className="console-submit" aria-label="Run command" title="Run command">↵</button>
+          <input id="cmd" value={value} onChange={(e) => setValue(e.target.value)} placeholder="type help, or press /" autoComplete="off" spellCheck={false} />
         </form>
       </div>
     </>
