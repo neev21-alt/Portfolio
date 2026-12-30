@@ -70,8 +70,6 @@ code { font-family: "JetBrains Mono", monospace; color: var(--ink); }
 .console-submit { display: grid; place-items: center; flex: 0 0 34px; height: 34px; border: 1px solid rgb(82 214 255 / 0.28); border-radius: 7px; color: var(--cyan); background: rgb(82 214 255 / 0.1); font-size: 1.1rem; cursor: pointer; transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease; }
 .console-submit:hover { background: rgb(82 214 255 / 0.2); border-color: var(--cyan); transform: translateY(-1px); }
 
-.sound { position: fixed; z-index: 6; left: clamp(12px, 3vw, 36px); bottom: 14px; min-height: 36px; font-size: 0.72rem; font-weight: 600; border: 1px solid var(--line); border-radius: 99px; padding: 0 12px; background: rgb(8 11 24 / 0.85); cursor: pointer; transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease; }
-.sound:hover, .sound[aria-pressed="true"] { border-color: var(--cyan); color: var(--cyan); background: rgb(8 11 24 / 0.96); }
 .caption { position: fixed; z-index: 7; left: 50%; top: 72px; translate: -50% 0; width: min(560px, calc(100% - 24px)); display: flex; gap: 8px; align-items: center; background: rgb(8 11 24 / 0.95); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; overflow: hidden; font-size: 0.86rem; }
 .caption p { flex: 1; }
 .caption button { min-height: 36px; border: 1px solid var(--line); border-radius: 7px; padding: 0 11px; white-space: nowrap; font-size: 0.72rem; cursor: pointer; transition: border-color 160ms ease, background-color 160ms ease; }
@@ -112,7 +110,6 @@ code { font-family: "JetBrains Mono", monospace; color: var(--ink); }
   .chips { gap: 5px; }
   .chips button { min-height: 36px; padding-inline: 10px; white-space: nowrap; }
   .console form { min-height: 44px; }
-  .sound { left: auto; right: 130px; bottom: auto; top: 24px; }
   .caption { top: auto; bottom: 128px; flex-wrap: wrap; }
   .caption p { flex-basis: 100%; }
   .panel { left: 12px; top: 44svh; bottom: 128px; }

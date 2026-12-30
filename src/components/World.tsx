@@ -14,7 +14,7 @@ import { toCommand } from "@/lib/voice";
 
 type Scene = ReturnType<typeof createScene>;
 
-const HELP = "Try: map · election · students · studio · experience · hackathons · credentials · skill java · match · attack · timeline · signal · voice · tour · challenge · sound · resume · email · github · home";
+const HELP = "Try: map · election · students · studio · experience · hackathons · credentials · skill java · match · attack · timeline · signal · voice · tour · challenge · resume · email · github · home";
 
 // Adds up to 60 seconds.
 const TOUR = [
@@ -45,9 +45,22 @@ export default function World() {
   const [more, setMore] = useState(false);
   const [listening, setListening] = useState(false);
   const panelNow = useRef<string | null>(null);
-  const [sound, setSoundOn] = useState(false);
   const level = useRef<number | null>(null);
 
+  // Browsers allow audio after the visitor's first gesture. Start the ambient sound then.
+  useEffect(() => {
+    const enableSound = () => {
+      setSound(true);
+      window.removeEventListener("pointerdown", enableSound);
+      window.removeEventListener("keydown", enableSound);
+    };
+    window.addEventListener("pointerdown", enableSound, { once: true });
+    window.addEventListener("keydown", enableSound, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", enableSound);
+      window.removeEventListener("keydown", enableSound);
+    };
+  }, []);
   const go = useCallback((id: string) => {
     setMap(false);
     document.getElementById(id)?.scrollIntoView();
@@ -137,7 +150,6 @@ export default function World() {
     return () => { window.removeEventListener("wheel", stop); window.removeEventListener("touchmove", stop); };
   }, []);
 
-  const toggleSound = () => { setSound(!sound); setSoundOn(!sound); };
   const startTour = () => { setMap(false); setReply(""); setStep(0); };
   const open = (p: "match" | "attack" | "timeline" | "signal") => { setStep(null); setReply(""); setMore(false); setMap(true); setPanel(p); };
   const openMatch = () => open("match");
@@ -235,7 +247,6 @@ export default function World() {
     else if (head === "signal") open("signal");
     else if (head === "voice") listen();
     else if (head === "tour") startTour();
-    else if (head === "sound") toggleSound();
     else if (head === "map") { scene.current?.light(null); setMap(true); setReply("Drag to turn, scroll to zoom, click anything. Esc to close."); }
     else if (PLACES[head]) { setPanel(null); go(PLACES[head]); }
     else if (head === "resume") window.open(profile.resume, "_blank", "noopener");
@@ -262,7 +273,6 @@ export default function World() {
       {panel === "attack" && <Game state={game} setState={setGame} onClean={clean} onClose={() => setMap(false)} />}
       {panel === "timeline" && <Timeline onShow={showIds} onClose={() => setMap(false)} />}
       {panel === "signal" && <Signal onClose={() => setMap(false)} />}
-      <button type="button" className="sound" onClick={toggleSound} aria-pressed={sound}>{sound ? "Sound on" : "Sound off"}</button>
       {step !== null && (
         <div className="caption" role="status">
           <p>{TOUR[step].text}</p>
