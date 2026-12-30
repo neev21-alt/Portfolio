@@ -52,7 +52,7 @@ code { font-family: "JetBrains Mono", monospace; color: var(--ink); }
 .tag-project { font-size: 0.86rem; font-weight: 600; border-color: rgb(82 214 255 / 0.55); }
 .tag-proof { border-color: rgb(255 180 84 / 0.55); }
 
-.console { position: fixed; z-index: 6; right: clamp(14px, 3vw, 32px); bottom: 14px; width: min(400px, calc(100% - 28px)); display: flex; flex-direction: column; gap: 7px; padding: 8px; border: 1px solid rgb(160 180 255 / 0.24); border-radius: 12px; background: linear-gradient(145deg, rgb(11 15 31 / 0.97), rgb(5 7 17 / 0.96)); box-shadow: 0 14px 40px rgb(0 0 0 / 0.34), inset 0 1px rgb(255 255 255 / 0.035); backdrop-filter: blur(14px); font: 0.74rem/1.5 "JetBrains Mono", monospace; }
+.console { position: fixed; z-index: 6; right: clamp(14px, 3vw, 32px); bottom: 14px; width: min(400px, calc(100% - 28px)); display: flex; flex-direction: column; gap: 7px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none; font: 0.74rem/1.5 "JetBrains Mono", monospace; }
 .console p:not(:empty) { max-height: 80px; overflow: auto; background: rgb(4 6 15 / 0.84); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; margin: 0; color: var(--amber); }
 .chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; }
 .chips button { min-height: 31px; border: 1px solid var(--line); background: rgb(8 11 24 / 0.92); border-radius: 6px; padding: 0 9px; font-size: 0.71rem; font-weight: 600; letter-spacing: 0.01em; cursor: pointer; transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease; }
@@ -102,9 +102,9 @@ code { font-family: "JetBrains Mono", monospace; color: var(--ink); }
   .stop { align-items: flex-start; padding-top: 46svh; padding-bottom: 180px; }
   .copy { text-shadow: 0 0 12px #04050b, 0 0 4px #04050b; }
   .cols { grid-template-columns: 1fr; }
-  .console { right: 10px; bottom: max(8px, env(safe-area-inset-bottom)); left: 10px; width: auto; gap: 6px; padding: 7px; border-radius: 10px; }
+  .console { right: 10px; bottom: max(8px, env(safe-area-inset-bottom)); left: auto; width: min(400px, calc(100% - 20px)); gap: 6px; }
   .chips { gap: 4px; }
-  .chips button { min-height: 32px; padding-inline: 8px; white-space: nowrap; }
+  .chips button { min-height: 31px; padding-inline: 8px; white-space: nowrap; }
   .console form { min-height: 40px; }
   .caption { top: auto; bottom: 128px; flex-wrap: wrap; }
   .caption p { flex-basis: 100%; }
